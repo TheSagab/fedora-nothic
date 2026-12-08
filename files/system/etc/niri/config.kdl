@@ -196,6 +196,14 @@ window-rule {
     open-floating true
 }
 
+// Luciole's file-picker windows use a distinct app id, so floating them does
+// not affect ordinary Luciole windows. The GTK rule above is the fallback for
+// when Luciole's portal backend is not used.
+window-rule {
+    match app-id="dev.noctalia.luciole-chooser"
+    open-floating true
+}
+
 // Steam's notification toasts are its own floating windows, not desktop
 // notifications routed through Noctalia, so niri opens them in the middle of
 // the screen. Pin them to the bottom-right corner instead. This is the

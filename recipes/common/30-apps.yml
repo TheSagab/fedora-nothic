@@ -32,10 +32,10 @@
 #   transmission-gtk    10 packages,  21 MiB
 #
 # mpv and the file manager were already the bulk of this module before those.
-# If you would rather keep the image small, drop Luciole, mpv, calibre and
-# file-roller here and install those as Flatpaks instead. monstar is not part of
-# the package set at all - the script module at the bottom of this file installs
-# it - and foot is a single small Fedora package.
+# If you would rather keep the image small, drop Luciole, mpv and calibre here
+# and install those as Flatpaks instead. monstar is not part of the package set
+# at all - the script module at the bottom of this file installs it - and foot is
+# a single small Fedora package.
 
 modules:
   - type: dnf
@@ -84,11 +84,9 @@ modules:
         # --- media and archives -----------------------------------------
         # 7zip, unzip and cpio are already in the base image: cpio is required
         # by dracut and plymouth-scripts, unzip by zip and braille-printer-app.
-        # file-roller is a standalone archive manager here; Luciole handles its
-        # own archives, so this is only for opening archives from other apps.
+        # Luciole handles archives itself, so there is no separate archive UI.
         - imv
         - mpv
-        - file-roller
 
         # --- screenshots (Noctalia has its own UI, these are for scripts) -
         - grim

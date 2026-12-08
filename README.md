@@ -353,8 +353,8 @@ ujust libvirt-setup      # join the libvirt group so virt-manager can manage VMs
 What else is on the image, beyond the desktop itself:
 
 * **Everyday**: monstar and foot, Luciole with its gvfs integrations, imv, mpv,
-  file-roller, mousepad, zathura, galculator, calibre, transmission-gtk,
-  obs-studio, virt-manager with libvirt-daemon-kvm, and Discord.
+  mousepad, zathura, galculator, calibre, transmission-gtk, obs-studio,
+  virt-manager with libvirt-daemon-kvm, and Discord.
 * **Desktop plumbing**: btop and bottom, gdu, pavucontrol, blueman, gammastep,
   cliphist, satty, wf-recorder, guvcview, fwupd, grim and slurp, wl-clipboard,
   fuzzel.
@@ -714,7 +714,7 @@ throughout, as in the recipes.
 | Nautilus, Dolphin | Luciole |
 | Image viewer (loupe, Gwenview) | imv (no keybinding; it opens from Luciole or the command line) |
 | Totem, Dragon | mpv |
-| Ark | file-roller, 7zip |
+| Ark | Luciole (archives), 7zip |
 | GNOME Activities, KRunner | Noctalia's launcher on `Mod+D` and `Mod+Space`; fuzzel is installed as a fallback but is not bound to anything |
 | GNOME Screenshot, Spectacle | niri's own `screenshot` on `Print`, `Ctrl+Print`, `Alt+Print`, plus grim and slurp for scripts, and Noctalia's UI |
 | gnome-shell's clipboard, Klipper | wl-clipboard |
@@ -844,11 +844,10 @@ and listing what matches, and what each one is there for.
 
 | Component | What needs it | Can it go? |
 | --- | --- | --- |
-| `gtk4`, `libadwaita` | file-roller and `xdg-desktop-portal-gnome` | Only by dropping both |
-| `gtk4-layer-shell` | nothing - neither monstar nor foot uses GTK | It is no longer pulled in |
+| `gtk4`, `libadwaita` | `xdg-desktop-portal-gnome` | Only by dropping `xdg-desktop-portal-gnome` |
+| `gtk4-layer-shell` | nothing - monstar, foot and Luciole do not use GTK | It is no longer pulled in |
 | `gnome-desktop3`, `gnome-desktop4` | `xdg-desktop-portal-gnome` | Only by giving up screencast and screen sharing, which niri's own `niri-portals.conf` asks for |
 | `gnome-keyring`, `gcr3`, `gcr-libs` | `niri-portals.conf` names it for `org.freedesktop.impl.portal.Secret`, and it is the only package in Fedora 45 that ships a portal file declaring that interface | No |
-| `file-roller` | the standalone archive manager in `30-apps.yml`; Luciole handles its own archives | Yes - it is no longer wired to the file manager, so remove it from `30-apps.yml` if you do not want a separate archive manager |
 | `adwaita-cursor-theme` | chosen in `00-base.yml` | It is a choice, not a requirement; a non-GNOME cursor theme can replace it |
 | `adwaita-icon-theme` | required by `gtk3` and `gtk4` | Only with the GTK stack |
 | Qt: `qt5-qtbase`, `qt6-qtbase`, `qtdeclarative`, `qtsvg`, `qtwayland` | Noctalia and Quickshell | Not GNOME or KDE, and required for the shell |
@@ -871,11 +870,8 @@ ships `kde.portal`, whose `Interfaces=` list does not include
 all. So `gnome-keyring` is not a leftover from a GNOME habit; it is what niri
 names.
 
-So there is no KDE at all, and the GNOME content is two libraries, a keyring, a
-cursor theme and one application. `file-roller` is the only piece that is a GNOME
-*application* rather than a dependency of something else. It is not wired to the
-file manager any more: Luciole handles archives itself, so `file-roller` can be
-dropped from `30-apps.yml` if you do not want a separate archive manager.
+So there is no KDE at all, and the GNOME content is two libraries, a keyring and
+a cursor theme; there is no GNOME application left.
 
 ## Development and gaming additions
 
@@ -1144,10 +1140,12 @@ for it.
 
   The image ships
   `files/system/etc/xdg/xdg-desktop-portal/niri-portals.conf`, which is niri's
-  contract with `org.freedesktop.impl.portal.FileChooser=gtk` added, so the GTK
-  backend serves that one interface. The shipped `/etc/niri/config.kdl` also
-  floats the window (`window-rule` matching `xdg-desktop-portal-gtk`), because
-  niri would otherwise tile it into the column strip, off-screen.
+  contract with `org.freedesktop.impl.portal.FileChooser=luciole;gtk` added, so
+  Luciole's file picker serves that interface with the GTK backend as fallback.
+  The shipped `/etc/niri/config.kdl` floats both chooser windows (`window-rule`
+  matching `dev.noctalia.luciole-chooser`, and `xdg-desktop-portal-gtk` for the
+  fallback), because niri would otherwise tile them into the column strip,
+  off-screen.
 
   The file manager is not involved either way, and changing it will not help: a
   sandboxed application cannot open a file chooser for itself whatever file
@@ -1304,7 +1302,7 @@ Nothing below requires touching more than one or two files.
 | Umbriel has a **working default configuration** at `/etc/xdg/umbriel/config.toml` (it autostarts Noctalia and rebinds the terminal keys to monstar and foot) | `files/system/etc/xdg/umbriel/config.toml`, found through `XDG_CONFIG_DIRS`, including the packaged `/usr/share/umbriel/config.toml` | Delete that file to fall back to the packaged example, which starts nothing and expects kitty |
 | Launcher is Noctalia's built-in one, with `fuzzel` kept as a fallback | the `Mod+D` / `Mod+Space` binds in `niri/config.kdl` | Point those binds at `fuzzel` instead |
 | File manager is Luciole, media is mpv, images are imv | `30-apps.yml` | Drop them for Flatpaks if you want a much smaller image; the section above lists what to add for the things a GNOME or KDE desktop would have provided |
-| File choosers are served by the **GTK** portal backend, not the GNOME one that niri names first | `files/system/etc/xdg/xdg-desktop-portal/niri-portals.conf` | Delete that file to go back to niri's default, but the GNOME backend then needs Nautilus installed (`dnf install nautilus`) before a sandboxed application can open a chooser at all |
+| File choosers are served by **Luciole**, with the GTK backend as fallback, rather than the GNOME backend that niri names first | `files/system/etc/xdg/xdg-desktop-portal/niri-portals.conf` | Delete that file to go back to niri's default, but the GNOME backend then needs Nautilus installed (`dnf install nautilus`) before a sandboxed application can open a chooser at all |
 | Power profiles come from `power-profiles-daemon` | the `script` snippet in `20-noctalia.yml` | Switch to `tuned-ppd` if you prefer tuned; the snippet already checks for either |
 | NVIDIA driver flavour is the **proprietary** `nvidia` | `recipes/nvidia/akmods.yml` | One line: `nvidia-driver: nvidia-open` for Blackwell and newer |
 | Terra is added as a package repository and left enabled, with its repo file replaced by one that points `baseurl` at the origin and sets `repo_gpgcheck=0` | `recipes/common/05-terra.yml` + `files/system/etc/yum.repos.d/terra.repo` | Delete the repo file to go back to what Terra ships, or remove the module entirely; see the Terra entry under Troubleshooting |
@@ -1485,7 +1483,7 @@ Notes that came out of that verification and are easy to trip over:
   niri requires for screencast) and `gnome-keyring` is the Secret portal backend
   niri's own `niri-portals.conf` asks for. Note that the image does carry GNOME
   *libraries* that niri and Noctalia alone do not need - `gtk4` and
-  `libadwaita` (file-roller and xdg-desktop-portal-gnome need both) and
+  `libadwaita` (xdg-desktop-portal-gnome needs both) and
   `gnome-desktop3`/`gnome-desktop4` (xdg-desktop-portal-gnome). There is still
   no GNOME desktop, and no KDE at all; the section above lists exactly what is
   there and what could be removed.
