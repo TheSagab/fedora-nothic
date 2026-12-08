@@ -14,6 +14,7 @@ compositor available as an alternative session:
 | [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter) | the graphical login screen, matched to Noctalia | [Terra](https://terrapkg.com) |
 | [monstar](https://github.com/rockorager/monstar) | the primary terminal - a native Wayland client built on libghostty | upstream release tarball |
 | [foot](https://codeberg.org/dnkl/foot) | the lightweight fallback terminal, on `Mod+Shift+T` | Fedora repos |
+| [Luciole](https://github.com/noctalia-dev/luciole) | the file manager: native Wayland, previews, tabs, split view and Miller columns | Terra, as `luciole` |
 | greetd | minimal login manager daemon | Fedora repos |
 | [fish](https://fishshell.com) | the default shell | Fedora repos |
 | [mise](https://mise.jdx.dev) | polyglot dev tool / runtime version manager | upstream `jdxcode/mise` COPR |
@@ -267,7 +268,7 @@ The most important key bindings (`Mod` is Super):
 | `Mod+D`, `Mod+Space` | Noctalia launcher |
 | `Mod+S` | Noctalia control centre |
 | `Mod+Shift+S` | Noctalia settings |
-| `Mod+E` | file manager (Thunar) |
+| `Mod+E` | file manager (Luciole) |
 | `Mod+Ctrl+V` | clipboard history (cliphist, picked with fuzzel) |
 | `Alt+Tab` | Noctalia window switcher |
 | `Mod+O` | niri overview |
@@ -351,7 +352,7 @@ ujust libvirt-setup      # join the libvirt group so virt-manager can manage VMs
 
 What else is on the image, beyond the desktop itself:
 
-* **Everyday**: monstar and foot, Thunar with its gvfs integrations, imv, mpv,
+* **Everyday**: monstar and foot, Luciole with its gvfs integrations, imv, mpv,
   file-roller, mousepad, zathura, galculator, calibre, transmission-gtk,
   obs-studio, virt-manager with libvirt-daemon-kvm, and Discord.
 * **Desktop plumbing**: btop and bottom, gdu, pavucontrol, blueman, gammastep,
@@ -538,7 +539,7 @@ layer rules all still apply and only this is layered on top:
 * `autostart = ["noctalia", "xdg-user-dirs-update"]`, which is what puts a bar,
   a launcher, a control centre, notifications and a wallpaper on the screen.
 * `Mod+Return` opens monstar rather than kitty, `Mod+Shift+Return` foot, and
-  `Mod+E` Thunar.
+  `Mod+E` Luciole.
 * `Mod+D` launcher (the bare Super key does this too, as upstream intends),
   `Mod+S` control centre, `Mod+Shift+S` settings, `Mod+Ctrl+V` clipboard,
   `Mod+W` wallpaper, `Alt+Tab` window switcher, `Super+Alt+L` lock.
@@ -699,7 +700,8 @@ The numbers are the **marginal** cost: each package was resolved with `dnf5`
 against Fedora 44 (Terra where marked) together with everything else this image
 installs, so anything already present costs nothing - `wf-recorder` is one package
 because mpv already brings the ffmpeg stack, and `mousepad` was eight because
-Thunar already brings GTK and XFCE. The measurements were taken before the
+the file manager at the time (Thunar) already brought GTK and XFCE. The
+measurements were taken before the
 applications now listed as covered were added, when the image's own application
 stack came to 204 packages and 244 MiB installed; `install_weak_deps=False`
 throughout, as in the recipes.
@@ -709,8 +711,8 @@ throughout, as in the recipes.
 | You would have used | This image ships |
 | --- | --- |
 | gnome-terminal, Konsole | monstar on `Mod+T`, foot on `Mod+Shift+T` |
-| Nautilus, Dolphin | Thunar |
-| Image viewer (loupe, Gwenview) | imv (no keybinding; it opens from Thunar or the command line) |
+| Nautilus, Dolphin | Luciole |
+| Image viewer (loupe, Gwenview) | imv (no keybinding; it opens from Luciole or the command line) |
 | Totem, Dragon | mpv |
 | Ark | file-roller, 7zip |
 | GNOME Activities, KRunner | Noctalia's launcher on `Mod+D` and `Mod+Space`; fuzzel is installed as a fallback but is not bound to anything |
@@ -753,7 +755,8 @@ throughout, as in the recipes.
 | Password manager (GNOME Passwords, KWallet) | `keepassxc` | 17, 71 MiB |
 
 `wf-recorder` and `guvcview` are as cheap as they are because mpv already brings
-the ffmpeg stack, and `mousepad` because Thunar already brings GTK and XFCE.
+the ffmpeg stack, and `mousepad` because the file manager at the time (Thunar)
+brought GTK and XFCE.
 
 ### Applications you may want
 
@@ -845,7 +848,7 @@ and listing what matches, and what each one is there for.
 | `gtk4-layer-shell` | nothing - neither monstar nor foot uses GTK | It is no longer pulled in |
 | `gnome-desktop3`, `gnome-desktop4` | `xdg-desktop-portal-gnome` | Only by giving up screencast and screen sharing, which niri's own `niri-portals.conf` asks for |
 | `gnome-keyring`, `gcr3`, `gcr-libs` | `niri-portals.conf` names it for `org.freedesktop.impl.portal.Secret`, and it is the only package in Fedora 45 that ships a portal file declaring that interface | No |
-| `file-roller` | the archive manager in `30-apps.yml`, and what `thunar-archive-plugin` integrates with | Yes, but only to one the plugin has a backend for - it ships `ark.tap`, `engrampa.tap` and file-roller's. `engrampa` is +9 packages here, `ark` +78; `xarchiver` is smaller but the plugin has no backend for it |
+| `file-roller` | the standalone archive manager in `30-apps.yml`; Luciole handles its own archives | Yes - it is no longer wired to the file manager, so remove it from `30-apps.yml` if you do not want a separate archive manager |
 | `adwaita-cursor-theme` | chosen in `00-base.yml` | It is a choice, not a requirement; a non-GNOME cursor theme can replace it |
 | `adwaita-icon-theme` | required by `gtk3` and `gtk4` | Only with the GTK stack |
 | Qt: `qt5-qtbase`, `qt6-qtbase`, `qtdeclarative`, `qtsvg`, `qtwayland` | Noctalia and Quickshell | Not GNOME or KDE, and required for the shell |
@@ -870,16 +873,9 @@ names.
 
 So there is no KDE at all, and the GNOME content is two libraries, a keyring, a
 cursor theme and one application. `file-roller` is the only piece that is a GNOME
-*application* rather than a dependency of something else, and the only one that
-is genuinely easy to replace.
-
-That replacement was checked rather than assumed: `engrampa` installs on this
-image, `thunar-archive-plugin` ships
-`/usr/libexec/thunar-archive-plugin/engrampa.tap`, and that wrapper's body is
-`exec engrampa --extract-to="$pwd" --extract-here --force "$@"` (and the
-equivalent for creating archives). `file-roller`, `engrampa` and `ark` all
-install their binary as `/usr/bin/<name>`, so a bare `engrampa` on the wrapper's
-PATH resolves, and Thunar's "Extract here" would use it once file-roller is gone.
+*application* rather than a dependency of something else. It is not wired to the
+file manager any more: Luciole handles archives itself, so `file-roller` can be
+dropped from `30-apps.yml` if you do not want a separate archive manager.
 
 ## Development and gaming additions
 
@@ -999,7 +995,7 @@ The recipes are deliberately small and commented - edit them directly.
   chroot for it (`https://copr.fedorainfracloud.org/coprs/jdxcode/mise/`).
   Also confirm `ghcr.io/ublue-os/akmods` publishes a `main-<release>` tag,
   that Terra has a `terra<release>` repository with `noctalia-greeter`,
-  `ghostty-terminfo` and `discord` in it
+  `ghostty-terminfo`, `discord` and `luciole` in it
   (<https://repos.fyralabs.com/terra45/repodata/repomd.xml> is the pattern to
   check), and re-check the package list for subpackages that disappear
   between releases - Fedora 45 dropped `gvfs-archive`.
@@ -1009,13 +1005,13 @@ The recipes are deliberately small and commented - edit them directly.
   `command = "tuigreet --time --remember --asterisks --cmd niri-session"`;
   to hand the login screen to SDDM instead, `systemctl disable --now greetd`
   and `systemctl enable --now sddm`.
-* **A different file manager**: the file manager is Thunar, with its
-  integrations, and that is settled - the alternatives were researched and then
-  dropped. The `Mod+E` binding in `files/system/etc/niri/config.kdl` spawns
-  `thunar`, which is the binary Fedora's `Thunar` package ships next to
-  `/usr/bin/Thunar`. To change it anyway, replace the Thunar block in
-  `recipes/common/30-apps.yml` (keep the `gvfs-*` entries - they are what gives
-  any file manager trash, MTP, SMB and NFS) and repoint the binding.
+* **A different file manager**: the file manager is Luciole, from Terra. It is a
+  native Wayland client with previews, tabs, split view and Miller columns, and
+  no Qt or GTK. The `Mod+E` binding in `files/system/etc/niri/config.kdl` spawns
+  `luciole`. To change it, replace the `luciole` block in
+  `recipes/common/30-apps.yml` (keep the `gvfs-*` entries - Luciole and other
+  GIO applications use them for Trash, MTP, SMB and NFS) and repoint the
+  binding.
 
 ### Adding another variant
 
@@ -1038,7 +1034,7 @@ for it.
   greetd, wlroots and fish come from the official Fedora 45 repositories, so they
   are maintained upstream. mise comes from its upstream `jdxcode/mise` COPR
   (whose repository file is removed again after the build with `cleanup: true`),
-  and noctalia-greeter plus ghostty-terminfo come from
+  and noctalia-greeter, ghostty-terminfo and Luciole come from
   [Terra](https://terrapkg.com). Terra is left enabled so you can install more
   from it - see `recipes/common/05-terra.yml` for what that means for trust and
   for package priority. monstar is the one thing installed outside a package
@@ -1153,10 +1149,10 @@ for it.
   floats the window (`window-rule` matching `xdg-desktop-portal-gtk`), because
   niri would otherwise tile it into the column strip, off-screen.
 
-  Thunar is not involved either way, and changing it will not help: a sandboxed
-  application cannot open a file chooser for itself whatever file manager is
-  installed, it can only ask the portal. Thunar matters for the destination
-  folder, and for its own windows.
+  The file manager is not involved either way, and changing it will not help: a
+  sandboxed application cannot open a file chooser for itself whatever file
+  manager is installed, it can only ask the portal. The file manager matters for
+  the destination folder, and for its own windows.
 * **`Alt+Tab` leaves the window switcher on screen when tapped quickly**: the
   switcher takes an exclusive keyboard layer surface when it maps, so on a fast
   tap `Alt` can be released before it has focus. That release is then never
@@ -1204,7 +1200,7 @@ for it.
   [application-issues wiki](https://github.com/niri-wm/niri/wiki/Application-Issues#steam).
   If a toast still lands in the middle, run `niri msg windows` while one is
   visible and adjust the title match.
-* **A graphical password prompt never appears** (mounting a disk in Thunar,
+* **A graphical password prompt never appears** (mounting a disk in Luciole,
   running `gparted`, anything that asks polkit): the polkit *authentication
   agent* is what draws that prompt, and it is part of the desktop shell, not of
   polkit itself. Noctalia provides it, so on this image nothing extra is needed;
@@ -1214,8 +1210,9 @@ for it.
   requirement with `gnome-shell` if you install something that needs one; see the
   `gparted` note in the section above.
 * **The build fails in the Terra modules**: `05-terra.yml` checks that Terra
-  offers `noctalia-greeter` and `ghostty-terminfo`, and stops there with a
-  message if it does not, so a repository problem fails early and names itself.
+  offers the packages this image needs (currently `noctalia-greeter`,
+  `ghostty-terminfo`, `discord` and `luciole`), and stops there with a message
+  if it does not, so a repository problem fails early and names itself.
 
   Terra's repo file does not work unmodified here, for two separate reasons, and
   the image therefore ships its own copy in
@@ -1306,7 +1303,7 @@ Nothing below requires touching more than one or two files.
 | There are **two sessions**: niri (the default) and Umbriel | `15-umbriel.yml` installs Terra's `umbriel-nightly`, `files/system/var/lib/noctalia-greeter/greeter.toml` sets the default, and both install a `/usr/share/wayland-sessions/*.desktop` | Change the `default` line in that file, or drop the umbriel module |
 | Umbriel has a **working default configuration** at `/etc/xdg/umbriel/config.toml` (it autostarts Noctalia and rebinds the terminal keys to monstar and foot) | `files/system/etc/xdg/umbriel/config.toml`, found through `XDG_CONFIG_DIRS`, including the packaged `/usr/share/umbriel/config.toml` | Delete that file to fall back to the packaged example, which starts nothing and expects kitty |
 | Launcher is Noctalia's built-in one, with `fuzzel` kept as a fallback | the `Mod+D` / `Mod+Space` binds in `niri/config.kdl` | Point those binds at `fuzzel` instead |
-| File manager is Thunar, media is mpv, images are imv | `30-apps.yml` | Drop them for Flatpaks if you want a much smaller image; the section above lists what to add for the things a GNOME or KDE desktop would have provided |
+| File manager is Luciole, media is mpv, images are imv | `30-apps.yml` | Drop them for Flatpaks if you want a much smaller image; the section above lists what to add for the things a GNOME or KDE desktop would have provided |
 | File choosers are served by the **GTK** portal backend, not the GNOME one that niri names first | `files/system/etc/xdg/xdg-desktop-portal/niri-portals.conf` | Delete that file to go back to niri's default, but the GNOME backend then needs Nautilus installed (`dnf install nautilus`) before a sandboxed application can open a chooser at all |
 | Power profiles come from `power-profiles-daemon` | the `script` snippet in `20-noctalia.yml` | Switch to `tuned-ppd` if you prefer tuned; the snippet already checks for either |
 | NVIDIA driver flavour is the **proprietary** `nvidia` | `recipes/nvidia/akmods.yml` | One line: `nvidia-driver: nvidia-open` for Blackwell and newer |
@@ -1362,7 +1359,7 @@ rpm -q umbriel-nightly xdg-desktop-portal-umbriel-nightly
 # own, and carries the packages this image takes from it
 grep -c metalink /etc/yum.repos.d/terra.repo      # expect 0
 grep -c '^repo_gpgcheck=0' /etc/yum.repos.d/terra.repo   # expect 2
-dnf repoquery --repo terra noctalia-greeter ghostty-terminfo discord
+dnf repoquery --repo terra noctalia-greeter ghostty-terminfo discord luciole
 
 # the suggestions under "Development and gaming additions" still exist, and
 # which repository each of them resolves from

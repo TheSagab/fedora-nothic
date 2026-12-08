@@ -48,7 +48,7 @@ show_cheatsheet = true
 # terminal.
 "Mod+Return" = { action = "spawn monstar", repeat = false }
 "Mod+Shift+Return" = "spawn foot"
-"Mod+E" = "spawn thunar"
+"Mod+E" = "spawn luciole"
 
 # --- Noctalia panels ------------------------------------------------------
 # These are the panel ids Noctalia documents for Umbriel. Umbriel's own

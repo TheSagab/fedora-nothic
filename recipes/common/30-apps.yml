@@ -31,15 +31,11 @@
 #   zathura-pdf-mupdf    9 packages,  56 MiB
 #   transmission-gtk    10 packages,  21 MiB
 #
-# mpv and Thunar were already the bulk of this module before those. If you would
-# rather keep the image small, drop Thunar, mpv, calibre and file-roller here and
-# install those as Flatpaks instead. monstar is not part of the package set at
-# all - the script module at the bottom of this file installs it - and foot is a
-# single small Fedora package.
-#
-# Note that Thunar hard-requires xfce4-panel, so that comes along too. It is not
-# used for anything (Noctalia owns the bar) - dropping Thunar is the only way to
-# get rid of it.
+# mpv and the file manager were already the bulk of this module before those.
+# If you would rather keep the image small, drop Luciole, mpv, calibre and
+# file-roller here and install those as Flatpaks instead. monstar is not part of
+# the package set at all - the script module at the bottom of this file installs
+# it - and foot is a single small Fedora package.
 
 modules:
   - type: dnf
@@ -68,11 +64,14 @@ modules:
         # binding above still work as described.
 
         # --- file manager + its integrations ----------------------------
-        # Note the capital T: Fedora's package is called Thunar.
-        - Thunar
-        - thunar-volman
-        - thunar-archive-plugin
-        - tumbler
+        # Luciole is the native Wayland file manager from the Noctalia
+        # developers, in Terra rather than Fedora. It uses GVfs for Trash, MTP,
+        # SMB and NFS, so the gvfs-* packages below stay: they also serve the
+        # portals and other GIO applications.
+        - luciole
+        - luciole-bash-completion
+        - luciole-fish-completion
+        - luciole-zsh-completion
         - gvfs
         - gvfs-mtp
         - gvfs-gphoto2
@@ -80,13 +79,13 @@ modules:
         - gvfs-nfs
         - gvfs-fuse
         # gvfs-archive is not packaged in Fedora 45: the archive backend was
-        # dropped. Browsing an archive as a folder is gone with it; Thunar's
-        # "Extract here" still works through thunar-archive-plugin.
+        # dropped. Luciole handles archives itself, so nothing is lost here.
 
         # --- media and archives -----------------------------------------
         # 7zip, unzip and cpio are already in the base image: cpio is required
         # by dracut and plymouth-scripts, unzip by zip and braille-printer-app.
-        # file-roller, the archive UI thunar-archive-plugin drives, is not.
+        # file-roller is a standalone archive manager here; Luciole handles its
+        # own archives, so this is only for opening archives from other apps.
         - imv
         - mpv
         - file-roller

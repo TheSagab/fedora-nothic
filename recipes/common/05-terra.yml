@@ -11,6 +11,8 @@
 #                                1.0.1 still sets for child shells (30-apps.yml)
 #   discord                      the native chat client, so its game detection
 #                                can scan /proc (30-apps.yml)
+#   luciole + its -bash-, -fish- and -zsh-completion subpackages
+#                                the file manager (30-apps.yml)
 #   xwayland-satellite           X11 support for niri and Umbriel (10-niri.yml)
 #   bottom, satty, cliphist      a btop-alike, the screenshot annotator and the
 #                                clipboard history (30-apps.yml)
@@ -101,7 +103,7 @@ modules:
         # of the build will use. A failure here is a Terra problem, not an image
         # problem.
         found=$(dnf5 repoquery --repo terra --available \
-          noctalia-greeter ghostty-terminfo discord) || {
+          noctalia-greeter ghostty-terminfo discord luciole) || {
           echo "ERROR: Terra could not be queried. Is repos.fyralabs.com reachable?" >&2
           exit 1
         }
@@ -110,10 +112,10 @@ modules:
           echo "       load. Check files/system/etc/yum.repos.d/terra.repo." >&2
           exit 1
         fi
-        for pkg in noctalia-greeter ghostty-terminfo discord; do
+        for pkg in noctalia-greeter ghostty-terminfo discord luciole; do
           case "$found" in
             *"$pkg"*) : ;;
             *) echo "ERROR: Terra does not offer $pkg." >&2; exit 1 ;;
           esac
         done
-        echo "Terra offers noctalia-greeter, ghostty-terminfo and discord."
+        echo "Terra offers noctalia-greeter, ghostty-terminfo, discord and luciole."
