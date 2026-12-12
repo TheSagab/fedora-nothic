@@ -9,7 +9,7 @@ compositor available as an alternative session:
 | Piece | What it is | Where it comes from |
 | --- | --- | --- |
 | [niri](https://github.com/niri-wm/niri) | scrollable-tiling Wayland compositor (the "WM"), and the default session | Fedora repos |
-| [Umbriel](https://github.com/noctalia-dev/umbriel) | second compositor, from the Noctalia developers, offered as an extra session | Terra, as `umbriel-nightly` |
+| [Umbriel](https://github.com/noctalia-dev/umbriel) | second compositor, from the Noctalia developers, offered as an extra session | Terra, as `umbriel` |
 | [Noctalia](https://github.com/noctalia-dev/noctalia) | the shell: bar, launcher, notifications, lock screen, wallpaper, control centre, OSDs | Fedora repos (45+) |
 | [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter) | the graphical login screen, matched to Noctalia | [Terra](https://terrapkg.com) |
 | [monstar](https://github.com/rockorager/monstar) | the primary terminal - a native Wayland client built on libghostty | upstream release tarball |
@@ -508,18 +508,17 @@ and `Umbriel`.
 and animations, from the same developers as Noctalia, built on wlroots and its
 own scene graph. Two things are worth knowing before you pick it:
 
-* It comes from **Terra**, as `umbriel-nightly`: a nightly snapshot
-  (`0^20260918git.1a869f9` at the time of writing) rather than a release, because
-  upstream publishes no releases or tags. Nothing is pinned in this repository -
-  every rebuild takes whatever Terra published most recently - so expect it to
-  move under you, and expect the occasional broken night.
+* It comes from **Terra**, as `umbriel` 1.0.0: the first tagged release. The
+  image also installs its bash, fish and zsh completion subpackages. Nothing is
+  pinned in this repository, so a 1.0.x update needs no recipe change.
 * It has **its own configuration format** (live-reloaded TOML), so the niri
   keybindings in this README do not apply to it. The documentation is at
-  <https://docs.noctalia.dev/umbriel/>. X11 applications work, because
-  `xwayland-satellite` is already installed and Umbriel finds it on `PATH`.
+  <https://docs.noctalia.dev/umbriel/>. X11 applications work: the stable
+  package requires `xorg-x11-server-Xwayland`, which comes in with it, and
+  `xwayland-satellite` stays installed for niri.
 
 Screen capture and screenshot sharing work under Umbriel as well: the package
-hard-requires `xdg-desktop-portal-umbriel-nightly`, which ships `umbriel.portal`
+hard-requires `xdg-desktop-portal-umbriel`, which ships `umbriel.portal`
 and `umbriel-portals.conf`, and xdg-desktop-portal selects that config from the
 session's `DesktopNames=Umbriel`. Under niri the same job is done by
 `xdg-desktop-portal-gnome`, as before.
@@ -991,7 +990,7 @@ The recipes are deliberately small and commented - edit them directly.
   chroot for it (`https://copr.fedorainfracloud.org/coprs/jdxcode/mise/`).
   Also confirm `ghcr.io/ublue-os/akmods` publishes a `main-<release>` tag,
   that Terra has a `terra<release>` repository with `noctalia-greeter`,
-  `ghostty-terminfo`, `discord` and `luciole` in it
+  `ghostty-terminfo`, `discord`, `luciole` and `umbriel` in it
   (<https://repos.fyralabs.com/terra45/repodata/repomd.xml> is the pattern to
   check), and re-check the package list for subpackages that disappear
   between releases - Fedora 45 dropped `gvfs-archive`.
@@ -1030,7 +1029,7 @@ for it.
   greetd, wlroots and fish come from the official Fedora 45 repositories, so they
   are maintained upstream. mise comes from its upstream `jdxcode/mise` COPR
   (whose repository file is removed again after the build with `cleanup: true`),
-  and noctalia-greeter, ghostty-terminfo and Luciole come from
+  and noctalia-greeter, ghostty-terminfo, Luciole and Umbriel come from
   [Terra](https://terrapkg.com). Terra is left enabled so you can install more
   from it - see `recipes/common/05-terra.yml` for what that means for trust and
   for package priority. monstar is the one thing installed outside a package
@@ -1209,7 +1208,8 @@ for it.
   `gparted` note in the section above.
 * **The build fails in the Terra modules**: `05-terra.yml` checks that Terra
   offers the packages this image needs (currently `noctalia-greeter`,
-  `ghostty-terminfo`, `discord` and `luciole`), and stops there with a message
+  `ghostty-terminfo`, `discord`, `luciole`, `umbriel` and
+  `xdg-desktop-portal-umbriel`), and stops there with a message
   if it does not, so a repository problem fails early and names itself.
 
   Terra's repo file does not work unmodified here, for two separate reasons, and
@@ -1298,7 +1298,7 @@ Nothing below requires touching more than one or two files.
 | Image names are `fedora-nothic` and `fedora-nothic-nvidia` | `name:` in both recipes, `matrix.recipe` in `build.yml`, `matrix.image` in `build-disk.yml` | Rename in all four places, plus the cosmetic fields in `60-system.yml` |
 | Greeter is **noctalia-greeter**, from Terra | `files/system/etc/greetd/config.toml` + the `greetd`/`noctalia-greeter` entries in `10-niri.yml` | Point `command` at `tuigreet` instead (install it first), or at `/usr/bin/niri-session` for autologin-style direct start |
 | Terminal is **monstar**, from the upstream release tarball, on `Mod+T`, with **foot** as the fallback on `Mod+Shift+T` | `30-apps.yml` (the script module at the end) + the `Mod+T` / `Mod+Shift+T` binds in `niri/config.kdl` | Swap the binds, or replace the pinned tarball with another terminal |
-| There are **two sessions**: niri (the default) and Umbriel | `15-umbriel.yml` installs Terra's `umbriel-nightly`, `files/system/var/lib/noctalia-greeter/greeter.toml` sets the default, and both install a `/usr/share/wayland-sessions/*.desktop` | Change the `default` line in that file, or drop the umbriel module |
+| There are **two sessions**: niri (the default) and Umbriel | `15-umbriel.yml` installs Terra's `umbriel`, `files/system/var/lib/noctalia-greeter/greeter.toml` sets the default, and both install a `/usr/share/wayland-sessions/*.desktop` | Change the `default` line in that file, or drop the umbriel module |
 | Umbriel has a **working default configuration** at `/etc/xdg/umbriel/config.toml` (it autostarts Noctalia and rebinds the terminal keys to monstar and foot) | `files/system/etc/xdg/umbriel/config.toml`, found through `XDG_CONFIG_DIRS`, including the packaged `/usr/share/umbriel/config.toml` | Delete that file to fall back to the packaged example, which starts nothing and expects kitty |
 | Launcher is Noctalia's built-in one, with `fuzzel` kept as a fallback | the `Mod+D` / `Mod+Space` binds in `niri/config.kdl` | Point those binds at `fuzzel` instead |
 | File manager is Luciole, media is mpv, images are imv | `30-apps.yml` | Drop them for Flatpaks if you want a much smaller image; the section above lists what to add for the things a GNOME or KDE desktop would have provided |
@@ -1351,13 +1351,13 @@ systemctl cat greetd.service | grep -A1 '\[Install\]'
 noctalia-greeter sessions          # expect Niri and Umbriel
 grep -A1 '^\[session\]' /var/lib/noctalia-greeter/greeter.toml
 umbriel --version                  # the compositor runs, even without a session
-rpm -q umbriel-nightly xdg-desktop-portal-umbriel-nightly
+rpm -q umbriel xdg-desktop-portal-umbriel
 
 # Terra is registered, with this image's repo file in place rather than Terra's
 # own, and carries the packages this image takes from it
 grep -c metalink /etc/yum.repos.d/terra.repo      # expect 0
 grep -c '^repo_gpgcheck=0' /etc/yum.repos.d/terra.repo   # expect 2
-dnf repoquery --repo terra noctalia-greeter ghostty-terminfo discord luciole
+dnf repoquery --repo terra noctalia-greeter ghostty-terminfo discord luciole umbriel xdg-desktop-portal-umbriel
 
 # the suggestions under "Development and gaming additions" still exist, and
 # which repository each of them resolves from

@@ -6,7 +6,9 @@
 #
 #   noctalia, noctalia-greeter   the shell and the login greeter
 #                                (20-noctalia.yml, 10-niri.yml)
-#   umbriel-nightly              the second compositor (15-umbriel.yml)
+#   umbriel + its -bash-, -fish- and -zsh-completion subpackages
+#                                the second compositor (15-umbriel.yml)
+#   xdg-desktop-portal-umbriel   its portal backend (pulled by umbriel)
 #   ghostty-terminfo             the xterm-ghostty terminfo entry, which monstar
 #                                1.0.1 still sets for child shells (30-apps.yml)
 #   discord                      the native chat client, so its game detection
@@ -103,7 +105,8 @@ modules:
         # of the build will use. A failure here is a Terra problem, not an image
         # problem.
         found=$(dnf5 repoquery --repo terra --available \
-          noctalia-greeter ghostty-terminfo discord luciole) || {
+          noctalia-greeter ghostty-terminfo discord luciole \
+          umbriel xdg-desktop-portal-umbriel) || {
           echo "ERROR: Terra could not be queried. Is repos.fyralabs.com reachable?" >&2
           exit 1
         }
@@ -112,10 +115,11 @@ modules:
           echo "       load. Check files/system/etc/yum.repos.d/terra.repo." >&2
           exit 1
         fi
-        for pkg in noctalia-greeter ghostty-terminfo discord luciole; do
+        for pkg in noctalia-greeter ghostty-terminfo discord luciole \
+                   umbriel xdg-desktop-portal-umbriel; do
           case "$found" in
             *"$pkg"*) : ;;
             *) echo "ERROR: Terra does not offer $pkg." >&2; exit 1 ;;
           esac
         done
-        echo "Terra offers noctalia-greeter, ghostty-terminfo, discord and luciole."
+        echo "Terra offers noctalia-greeter, ghostty-terminfo, discord, luciole, umbriel and xdg-desktop-portal-umbriel."

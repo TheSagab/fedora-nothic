@@ -9,18 +9,21 @@
 # greeter's picker, and files/system/var/lib/noctalia-greeter/greeter.toml names
 # Niri as the default one. Pick Umbriel at login and the greeter remembers it.
 #
-# Terra carries it as `umbriel-nightly`, versioned like
-# 0^20260918git.1a869f9 - a snapshot of a commit rather than a release, because
-# upstream publishes no releases or tags. The package installs /usr/bin/umbriel,
-# /usr/bin/start-umbriel, /usr/share/wayland-sessions/umbriel.desktop and the
-# umbriel-session/shutdown/service user units.
+# Terra carries the stable release as `umbriel` 1.0.0. The package installs
+# /usr/bin/umbriel, /usr/bin/start-umbriel,
+# /usr/share/wayland-sessions/umbriel.desktop and the
+# umbriel-session/shutdown/service user units; the -bash-, -fish- and
+# -zsh-completion subpackages are listed too.
 #
-# It hard-requires xdg-desktop-portal-umbriel-nightly, so the portal backend
+# It hard-requires xdg-desktop-portal-umbriel, so the stable portal backend
 # arrives with it and is deliberately not listed again below: that is what gives
 # Umbriel screencast and screenshot sharing through the portal API, and it ships
 # both umbriel.portal and umbriel-portals.conf, which xdg-desktop-portal selects
-# from the session's DesktopNames=Umbriel. Umbriel's other requirement,
-# xwayland-satellite, is already installed by 10-niri.yml.
+# from the session's DesktopNames=Umbriel.
+#
+# The stable package also requires xorg-x11-server-Xwayland, which dnf pulls in.
+# The image already installs xwayland-satellite for niri in 10-niri.yml; the two
+# can coexist.
 #
 # Umbriel's own default configuration starts nothing and binds the terminal to
 # kitty, which this image does not install, so a first login lands on an empty
@@ -34,12 +37,15 @@
 # terminal, launcher, screenshot and media keys. ujust umbriel-config copies it
 # into your home to edit.
 #
-# There is nothing to pin or bump here: it is a nightly, so each image rebuild
-# takes whatever Terra published most recently.
+# Terra's stable package is 1.0.0; a 1.0.x update needs no recipe change, because
+# each rebuild takes whatever stable Terra publishes.
 
 modules:
   - type: dnf
     install:
       install-weak-deps: false
       packages:
-        - umbriel-nightly
+        - umbriel
+        - umbriel-bash-completion
+        - umbriel-fish-completion
+        - umbriel-zsh-completion
