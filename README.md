@@ -542,6 +542,8 @@ layer rules all still apply and only this is layered on top:
 * `Mod+D` launcher (the bare Super key does this too, as upstream intends),
   `Mod+S` control centre, `Mod+Shift+S` settings, `Mod+Ctrl+V` clipboard,
   `Mod+W` wallpaper, `Alt+Tab` window switcher, `Super+Alt+L` lock.
+* `Mod+Shift+Slash` toggles the keybind cheatsheet, the same key as niri's
+  hotkey overlay.
 * `Print`, `Ctrl+Print` and `Alt+Print` for region, monitor and annotate
   screenshots, and the same `XF86` media and brightness keys as niri.
 

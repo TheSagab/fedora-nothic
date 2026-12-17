@@ -50,6 +50,9 @@ show_cheatsheet = true
 "Mod+Shift+Return" = "spawn foot"
 "Mod+E" = "spawn luciole"
 
+# The keybind cheatsheet, on the same key as niri's hotkey overlay.
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
 # --- Noctalia panels ------------------------------------------------------
 # These are the panel ids Noctalia documents for Umbriel. Umbriel's own
 # defaults already bind the bare Super key to the launcher; Mod+D is added
